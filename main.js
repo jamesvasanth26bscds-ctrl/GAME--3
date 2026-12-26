@@ -467,6 +467,7 @@ const ratioVal = document.getElementById('ratio-val');
 const freqVal = document.getElementById('freq-val');
 const presetButtons = document.querySelectorAll('.preset-buttons button');
 const pluckBtn = document.getElementById('pluck-btn');
+const spikeBtn = document.getElementById('spike-btn');
 const slowmoBtn = document.getElementById('slowmo-btn');
 const focusBtn = document.getElementById('focus-btn');
 const turbineBtn = document.getElementById('turbine-btn');
@@ -608,6 +609,19 @@ window.addEventListener('pointerup', () => {
   }
 });
 
+let backspinTimer = 0;
+
+function triggerBackspinSpike() {
+  backspinTimer = 4.5;
+  challengeStatusEl.textContent = 'BACKSPIN SPIKE! Lock ratio & Verify to stabilize!';
+  challengeStatusEl.classList.remove('locked');
+  challengeStatusEl.style.color = '#f87171';
+}
+
+spikeBtn.addEventListener('click', triggerBackspinSpike);
+
+// Trigger the first backspin spike shortly after Phase 8 loads
+setTimeout(triggerBackspinSpike, 2500);
 let waveTimeScale = 1.0;
 slowmoBtn.addEventListener('click', () => {
   if (waveTimeScale === 1.0) {
@@ -672,6 +686,11 @@ function triggerPluck() {
 
   const ch = CHALLENGES[currentChallengeIdx];
   if (Math.abs(bridgeRatio - ch.pos) <= 0.015) {
+    if (backspinTimer > 0) {
+      backspinTimer = 0;
+      waterGlow.color.setHex(0x0ea5e9);
+      challengeStatusEl.style.color = '';
+    }
     currentChallengeIdx = (currentChallengeIdx + 1) % CHALLENGES.length;
     updateChallengeUI();
   }
@@ -702,6 +721,17 @@ const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
   const elapsed = clock.getElapsedTime();
+  const isBackspin = backspinTimer > 0;
+  if (isBackspin) {
+    backspinTimer = Math.max(0, backspinTimer - 0.016);
+    waterGlow.color.setHex(0xef4444);
+    if (backspinTimer === 0) {
+      waterGlow.color.setHex(0x0ea5e9);
+      challengeStatusEl.style.color = '';
+      updateChallengeUI();
+    }
+  }
+  const spinDir = isBackspin ? -1.8 : 1.0;
 
   // Animate flowing water waves
   const posAttr = waterGeo.attributes.position;
@@ -709,18 +739,19 @@ function animate() {
     const bx = waterBasePos[i * 3];
     const bz = waterBasePos[i * 3 + 2];
     const wave =
-      Math.sin(bx * 0.6 + elapsed * 3.2 * turbineSpeedMultiplier) * 0.14 +
-      Math.cos(bz * 0.8 + elapsed * 2.4 * turbineSpeedMultiplier) * 0.1;
+      Math.sin(bx * 0.6 + elapsed * 3.2 * turbineSpeedMultiplier * spinDir) * (isBackspin ? 0.24 : 0.14) +
+      Math.cos(bz * 0.8 + elapsed * 2.4 * turbineSpeedMultiplier * spinDir) * 0.1;
     posAttr.setY(i, wave);
   }
   posAttr.needsUpdate = true;
   waterGeo.computeVertexNormals();
 
-  // Animate foam particles flowing forward
+  // Animate foam particles flowing forward (or surging backward during backspin)
   const fPos = particleGeo.attributes.position;
   for (let i = 0; i < particleCount; i++) {
-    let z = fPos.getZ(i) + 0.08 * turbineSpeedMultiplier;
+    let z = fPos.getZ(i) + 0.08 * turbineSpeedMultiplier * spinDir;
     if (z > 9) z = -9;
+    if (z < -9) z = 9;
     fPos.setZ(i, z);
   }
   fPos.needsUpdate = true;
@@ -728,9 +759,9 @@ function animate() {
   // Spin turbines & flywheel
   turbines.forEach((rotor, idx) => {
     const dir = idx % 2 === 0 ? 1 : -1;
-    rotor.rotation.x += 0.035 * turbineSpeedMultiplier * dir;
+    rotor.rotation.x += 0.035 * turbineSpeedMultiplier * dir * spinDir;
   });
-  flywheelGroup.rotation.z -= 0.06 * turbineSpeedMultiplier;
+  flywheelGroup.rotation.z -= 0.06 * turbineSpeedMultiplier * spinDir;
 
   // Subtle gantry bridge oscillation
   gantryBridge.position.z = -3.5 + Math.sin(elapsed * 0.4) * 1.4;

@@ -241,6 +241,23 @@ input[type="range"] {
 }
 
 .primary-btn,
+.danger-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(127, 29, 29, 0.85);
+  color: #fecaca;
+  transition: all 0.15s ease;
+}
+
+.danger-btn:hover {
+  background: rgba(220, 38, 38, 0.9);
+}
+
 .secondary-btn {
   flex: 1;
   padding: 8px 10px;
@@ -259,6 +276,23 @@ input[type="range"] {
 
 .primary-btn:hover {
   background: #fbbf24;
+}
+
+.danger-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(127, 29, 29, 0.85);
+  color: #fecaca;
+  transition: all 0.15s ease;
+}
+
+.danger-btn:hover {
+  background: rgba(220, 38, 38, 0.9);
 }
 
 .secondary-btn {
