@@ -473,6 +473,32 @@ const turbineBtn = document.getElementById('turbine-btn');
 const audioBtn = document.getElementById('audio-btn');
 const componentPill = document.getElementById('component-pill');
 const inspectorDesc = document.getElementById('inspector-desc');
+const challengeTargetEl = document.getElementById('challenge-target');
+const challengeStatusEl = document.getElementById('challenge-status');
+
+const CHALLENGES = [
+  { pos: 0.5, label: '2 : 1 (Octave)' },
+  { pos: 2 / 3, label: '3 : 2 (Perfect Fifth)' },
+  { pos: 0.75, label: '4 : 3 (Perfect Fourth)' },
+  { pos: 0.8, label: '5 : 4 (Major Third)' },
+];
+let currentChallengeIdx = 0;
+
+function updateChallengeUI() {
+  const ch = CHALLENGES[currentChallengeIdx];
+  const diff = Math.abs(bridgeRatio - ch.pos);
+  const isLocked = diff <= 0.015;
+  challengeTargetEl.textContent = `Target ${currentChallengeIdx + 1}/${CHALLENGES.length}: ${ch.label}`;
+  if (isLocked) {
+    challengeStatusEl.textContent = 'RATIO LOCKED! Press Verify & Pluck';
+    challengeStatusEl.classList.add('locked');
+    bridgeIndicator.material.color.setHex(0x34d399);
+  } else {
+    challengeStatusEl.textContent = `Move bridge to ${ch.pos.toFixed(3)} (current: ${bridgeRatio.toFixed(3)})`;
+    challengeStatusEl.classList.remove('locked');
+    bridgeIndicator.material.color.setHex(0x38bdf8);
+  }
+}
 
 const COMPONENT_INFO = {
   flywheel: {
@@ -623,6 +649,7 @@ function updateBridgeUI(pos) {
     const p = parseFloat(btn.dataset.pos);
     btn.classList.toggle('active', Math.abs(p - pos) < 0.005);
   });
+  updateChallengeUI();
 }
 
 slider.addEventListener('input', (e) => {
@@ -642,6 +669,12 @@ function triggerPluck() {
   pluckAmplitude = 0.22;
   const info = getDetectedRatio(bridgeRatio);
   playPluckSound(info.freq);
+
+  const ch = CHALLENGES[currentChallengeIdx];
+  if (Math.abs(bridgeRatio - ch.pos) <= 0.015) {
+    currentChallengeIdx = (currentChallengeIdx + 1) % CHALLENGES.length;
+    updateChallengeUI();
+  }
 }
 
 pluckBtn.addEventListener('click', triggerPluck);
@@ -661,7 +694,7 @@ audioBtn.addEventListener('click', () => {
   audioBtn.textContent = audioEnabled ? 'Audio: ON' : 'Audio: OFF';
 });
 
-updateBridgeUI(0.5);
+updateBridgeUI(0.35);
 
 // --- 7. Animation Loop ---
 const clock = new THREE.Clock();

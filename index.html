@@ -12,18 +12,21 @@
   <!-- Phase 1 Objective & HUD -->
   <div id="hud">
     <div class="hud-header">
-      <div class="badge">PHASE 4</div>
-      <h1>MOVABLE BRIDGE CONTROLS</h1>
-      <p class="subtitle">Keyboard Arrows, 3D Mouse Drag &amp; Precision Nudge</p>
+      <div class="badge">PHASE 5</div>
+      <h1>FIRST EXACT STRING RATIO</h1>
+      <p class="subtitle">String Division Challenge &amp; Harmonic Lock-In</p>
     </div>
 
     <div class="objective-card" id="objective-card">
-      <h2>PHASE 4: POSITION THE BRIDGE</h2>
+      <h2>CHALLENGE: DIVIDE THE STRING</h2>
       <p id="inspector-desc">
-        Move the bridge left and right using <strong>Arrow Keys (&larr; / &rarr;)</strong>,
-        <strong>dragging the 3D bridge</strong> with your mouse, or the
-        <strong>nudge buttons</strong> below. Watch the 3D scale markers!
+        Position the movable bridge at the target ratio below, then press
+        <strong>Verify &amp; Pluck</strong> to lock in the harmonic!
       </p>
+      <div class="challenge-box" id="challenge-box">
+        <div class="challenge-target" id="challenge-target">Target: 2 : 1 (Octave)</div>
+        <div class="challenge-status" id="challenge-status">Move bridge to 0.500</div>
+      </div>
       <div class="component-pill" id="component-pill">Selected: None (Click 3D Instrument)</div>
       <div class="ratio-readout">
         <div class="readout-item">
@@ -62,7 +65,7 @@
       </div>
 
       <div class="control-group row">
-        <button id="pluck-btn" class="primary-btn">Pluck String</button>
+        <button id="pluck-btn" class="primary-btn">Verify &amp; Pluck</button>
         <button id="slowmo-btn" class="secondary-btn">Slow-Mo: OFF</button>
         <button id="focus-btn" class="secondary-btn">Focus Monochord</button>
         <button id="turbine-btn" class="secondary-btn">Turbine Flow: HIGH</button>
