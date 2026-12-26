@@ -476,6 +476,8 @@ const componentPill = document.getElementById('component-pill');
 const inspectorDesc = document.getElementById('inspector-desc');
 const challengeTargetEl = document.getElementById('challenge-target');
 const challengeStatusEl = document.getElementById('challenge-status');
+const torqueValEl = document.getElementById('torque-val');
+const torqueFillEl = document.getElementById('torque-fill');
 
 const CHALLENGES = [
   { pos: 0.5, label: '2 : 1 (Octave)' },
@@ -762,6 +764,20 @@ function animate() {
     rotor.rotation.x += 0.035 * turbineSpeedMultiplier * dir * spinDir;
   });
   flywheelGroup.rotation.z -= 0.06 * turbineSpeedMultiplier * spinDir;
+
+  // Update Backspin Torque Meter & apply excessive torque bridge drift
+  const baseTorque = turbineSpeedMultiplier * 32 + Math.sin(elapsed * 2.5) * 6;
+  const torquePct = Math.min(
+    100,
+    Math.max(8, Math.round(isBackspin ? 82 + Math.sin(elapsed * 9) * 12 : baseTorque))
+  );
+  torqueValEl.textContent = `${torquePct}%`;
+  torqueValEl.style.color = torquePct > 75 ? '#f87171' : '#38bdf8';
+  torqueFillEl.style.width = `${torquePct}%`;
+
+  if (torquePct > 75 && !isDraggingBridge) {
+    setBridgePosition(bridgeRatio + Math.sin(elapsed * 6) * 0.0018);
+  }
 
   // Subtle gantry bridge oscillation
   gantryBridge.position.z = -3.5 + Math.sin(elapsed * 0.4) * 1.4;

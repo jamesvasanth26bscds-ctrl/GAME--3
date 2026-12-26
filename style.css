@@ -115,6 +115,45 @@ body {
   font-weight: 600;
 }
 
+.torque-meter-box {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 6px;
+  padding: 9px 10px;
+  margin-bottom: 10px;
+}
+
+.torque-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+
+.torque-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(30, 41, 59, 0.95);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+
+.torque-fill {
+  height: 100%;
+  width: 28%;
+  background: linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444);
+  transition: width 0.08s linear;
+}
+
+.torque-note {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
 .component-pill {
   font-size: 11.5px;
   font-weight: 600;
