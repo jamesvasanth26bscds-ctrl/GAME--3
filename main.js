@@ -436,11 +436,13 @@ function playPluckSound(freq) {
 
 // --- UI Bindings ---
 const slider = document.getElementById('bridge-slider');
+const segmentLenVal = document.getElementById('segment-len-val');
 const bridgePosVal = document.getElementById('bridge-pos-val');
 const ratioVal = document.getElementById('ratio-val');
 const freqVal = document.getElementById('freq-val');
 const presetButtons = document.querySelectorAll('.preset-buttons button');
 const pluckBtn = document.getElementById('pluck-btn');
+const slowmoBtn = document.getElementById('slowmo-btn');
 const focusBtn = document.getElementById('focus-btn');
 const turbineBtn = document.getElementById('turbine-btn');
 const audioBtn = document.getElementById('audio-btn');
@@ -504,6 +506,17 @@ window.addEventListener('pointerdown', (e) => {
   }
 });
 
+let waveTimeScale = 1.0;
+slowmoBtn.addEventListener('click', () => {
+  if (waveTimeScale === 1.0) {
+    waveTimeScale = 0.18;
+    slowmoBtn.textContent = 'Slow-Mo: ON';
+  } else {
+    waveTimeScale = 1.0;
+    slowmoBtn.textContent = 'Slow-Mo: OFF';
+  }
+});
+
 let isFocusedOnMonochord = false;
 focusBtn.addEventListener('click', () => {
   isFocusedOnMonochord = !isFocusedOnMonochord;
@@ -524,6 +537,7 @@ function updateBridgeUI(pos) {
   movableBridge.position.x = stringLeftX + pos * stringLength;
 
   const info = getDetectedRatio(pos);
+  segmentLenVal.textContent = `${(pos * 100).toFixed(1)}% / ${((1 - pos) * 100).toFixed(1)}%`;
   bridgePosVal.textContent = pos.toFixed(3);
   ratioVal.textContent = info.label;
   ratioVal.style.color = info.isExact ? '#38bdf8' : '#f59e0b';
@@ -614,11 +628,12 @@ function animate() {
 
   // Animate vibrating strings (standing waves driven by flywheel + pluck)
   const bridgeX = stringLeftX + bridgeRatio * stringLength;
+  const waveTime = elapsed * waveTimeScale;
   stringMeshes.forEach((line, idx) => {
     const arr = line.geometry.attributes.position.array;
     const flywheelDrive = 0.012 + 0.014 * turbineSpeedMultiplier;
     const baseAmp = flywheelDrive + pluckAmplitude;
-    const freqFactor = 28 + idx * 6;
+    const freqFactor = 14 + idx * 3;
 
     for (let i = 0; i <= stringSegments; i++) {
       const t = i / stringSegments;
@@ -627,12 +642,15 @@ function animate() {
 
       if (x <= bridgeX) {
         const localT = (x - stringLeftX) / (bridgeX - stringLeftX);
-        y = Math.sin(localT * Math.PI) * Math.sin(elapsed * freqFactor) * baseAmp;
+        y =
+          Math.sin(localT * Math.PI) *
+          Math.sin(waveTime * (freqFactor / bridgeRatio)) *
+          baseAmp;
       } else {
         const localT = (x - bridgeX) / (stringRightX - bridgeX);
         y =
           Math.sin(localT * Math.PI) *
-          Math.sin(elapsed * freqFactor * (bridgeRatio / (1 - bridgeRatio))) *
+          Math.sin(waveTime * (freqFactor / (1 - bridgeRatio))) *
           baseAmp *
           0.85;
       }

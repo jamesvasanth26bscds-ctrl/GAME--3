@@ -12,20 +12,25 @@
   <!-- Phase 1 Objective & HUD -->
   <div id="hud">
     <div class="hud-header">
-      <div class="badge">PHASE 2</div>
-      <h1>MONOCHORD INSTRUMENT</h1>
-      <p class="subtitle">Interactive Flywheel-Coil Assembly &amp; Component Inspector</p>
+      <div class="badge">PHASE 3</div>
+      <h1>VIBRATING STRING TUTORIAL</h1>
+      <p class="subtitle">String Length, Standing Waves &amp; Bridge Division</p>
     </div>
 
     <div class="objective-card" id="objective-card">
-      <h2>PHASE 2: INSPECT THE MONOCHORD</h2>
+      <h2>PHASE 3: STRING VIBRATION PATTERNS</h2>
       <p id="inspector-desc">
-        Click any part of the <strong>flywheel-coil monochord</strong> in the 3D
-        scene to highlight it and see how the spinning flywheel drives string
-        movement.
+        Move the <strong>bridge</strong> to divide the vibrating strings.
+        Shorter string segments oscillate <strong>faster</strong> (higher
+        pitch), while longer segments oscillate <strong>slower</strong>. Use
+        <strong>Slow-Mo Wave</strong> to observe the standing-wave nodes.
       </p>
       <div class="component-pill" id="component-pill">Selected: None (Click 3D Instrument)</div>
       <div class="ratio-readout">
+        <div class="readout-item">
+          <span class="label">LEFT / RIGHT LENGTH</span>
+          <span class="value" id="segment-len-val">50.0% / 50.0%</span>
+        </div>
         <div class="readout-item">
           <span class="label">BRIDGE POSITION</span>
           <span class="value" id="bridge-pos-val">0.500</span>
@@ -55,6 +60,7 @@
 
       <div class="control-group row">
         <button id="pluck-btn" class="primary-btn">Pluck String</button>
+        <button id="slowmo-btn" class="secondary-btn">Slow-Mo: OFF</button>
         <button id="focus-btn" class="secondary-btn">Focus Monochord</button>
         <button id="turbine-btn" class="secondary-btn">Turbine Flow: HIGH</button>
         <button id="audio-btn" class="secondary-btn">Audio: ON</button>
