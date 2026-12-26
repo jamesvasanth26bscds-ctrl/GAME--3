@@ -270,20 +270,24 @@ scene.add(monochordGroup);
 // Resonant soundboard base
 const soundboard = new THREE.Mesh(
   new THREE.BoxGeometry(10.4, 0.35, 2.2),
-  darkSteelMat
+  darkSteelMat.clone()
 );
 soundboard.castShadow = true;
 soundboard.receiveShadow = true;
+soundboard.userData.componentKey = 'soundboard';
 monochordGroup.add(soundboard);
 
 // Copper electromagnetic pickup coils under the strings
+const coilMeshes = [];
 for (let x = -3.2; x <= 3.2; x += 1.6) {
   const coil = new THREE.Mesh(
     new THREE.CylinderGeometry(0.28, 0.28, 0.35, 20),
-    copperMat
+    copperMat.clone()
   );
   coil.position.set(x, 0.32, 0);
+  coil.userData.componentKey = 'coils';
   monochordGroup.add(coil);
+  coilMeshes.push(coil);
 }
 
 // Heavy spinning flywheel at the left end of the monochord
@@ -293,17 +297,19 @@ monochordGroup.add(flywheelGroup);
 
 const flywheelRim = new THREE.Mesh(
   new THREE.TorusGeometry(0.95, 0.14, 16, 36),
-  brassMat
+  brassMat.clone()
 );
 flywheelRim.castShadow = true;
+flywheelRim.userData.componentKey = 'flywheel';
 flywheelGroup.add(flywheelRim);
 
 for (let i = 0; i < 6; i++) {
   const spoke = new THREE.Mesh(
     new THREE.BoxGeometry(0.08, 1.85, 0.08),
-    steelMat
+    steelMat.clone()
   );
   spoke.rotation.z = (i / 6) * Math.PI;
+  spoke.userData.componentKey = 'flywheel';
   flywheelGroup.add(spoke);
 }
 
@@ -325,10 +331,11 @@ const stringLength = stringRightX - stringLeftX;
 const movableBridge = new THREE.Group();
 const bridgeBody = new THREE.Mesh(
   new THREE.BoxGeometry(0.22, 0.68, 1.5),
-  brassMat
+  brassMat.clone()
 );
 bridgeBody.position.y = 0.48;
 bridgeBody.castShadow = true;
+bridgeBody.userData.componentKey = 'bridge';
 movableBridge.add(bridgeBody);
 
 const bridgeIndicator = new THREE.Mesh(
@@ -336,6 +343,7 @@ const bridgeIndicator = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
 );
 bridgeIndicator.position.y = 0.92;
+bridgeIndicator.userData.componentKey = 'bridge';
 movableBridge.add(bridgeIndicator);
 monochordGroup.add(movableBridge);
 
@@ -433,8 +441,83 @@ const ratioVal = document.getElementById('ratio-val');
 const freqVal = document.getElementById('freq-val');
 const presetButtons = document.querySelectorAll('.preset-buttons button');
 const pluckBtn = document.getElementById('pluck-btn');
+const focusBtn = document.getElementById('focus-btn');
 const turbineBtn = document.getElementById('turbine-btn');
 const audioBtn = document.getElementById('audio-btn');
+const componentPill = document.getElementById('component-pill');
+const inspectorDesc = document.getElementById('inspector-desc');
+
+const COMPONENT_INFO = {
+  flywheel: {
+    title: 'Kinetic Flywheel',
+    desc: 'Driven by the hydroelectric turbines below, the spinning flywheel stabilizes rotational energy and induces alternating current in the pickup coils—directly controlling string sustain and vibration amplitude.',
+  },
+  coils: {
+    title: 'Copper Electromagnetic Coils',
+    desc: 'Positioned beneath the tensioned strings, these copper coils convert the flywheel’s kinetic energy into magnetic pulses that excite the steel strings into continuous standing waves.',
+  },
+  bridge: {
+    title: 'Movable Harmonic Bridge',
+    desc: 'Slides along the soundboard to divide the vibrating string into two exact mathematical segments. Aligning it to integer ratios (2:1, 3:2, 4:3) locks the string into pure harmonic resonance.',
+  },
+  soundboard: {
+    title: 'Resonant Soundboard',
+    desc: 'The heavy steel-and-alloy chassis that anchors the string posts, houses the electromagnetic coils, and amplifies the acoustic vibrations of the divided strings.',
+  },
+};
+
+let selectedComponent = null;
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+function highlightComponent(key) {
+  selectedComponent = key;
+  monochordGroup.traverse((obj) => {
+    if (!obj.isMesh || !obj.material || !obj.material.emissive) return;
+    if (obj.userData.componentKey === key) {
+      obj.material.emissive.setHex(0x0ea5e9);
+      obj.material.emissiveIntensity = 0.65;
+    } else {
+      obj.material.emissive.setHex(
+        obj.userData.componentKey === 'coils' ? 0x78350f : 0x000000
+      );
+      obj.material.emissiveIntensity =
+        obj.userData.componentKey === 'coils' ? 0.25 : 0;
+    }
+  });
+
+  if (key && COMPONENT_INFO[key]) {
+    componentPill.textContent = `Selected: ${COMPONENT_INFO[key].title}`;
+    inspectorDesc.textContent = COMPONENT_INFO[key].desc;
+  }
+}
+
+window.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#hud')) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(monochordGroup.children, true);
+  const hitWithKey = hits.find((h) => h.object.userData.componentKey);
+  if (hitWithKey) {
+    highlightComponent(hitWithKey.object.userData.componentKey);
+  }
+});
+
+let isFocusedOnMonochord = false;
+focusBtn.addEventListener('click', () => {
+  isFocusedOnMonochord = !isFocusedOnMonochord;
+  if (isFocusedOnMonochord) {
+    camera.position.set(0, 4.2, 8.8);
+    controls.target.set(0, 1.8, 2.5);
+    focusBtn.textContent = 'Pit Overview';
+  } else {
+    camera.position.set(11, 7.5, 14);
+    controls.target.set(0, 1.2, 0);
+    focusBtn.textContent = 'Focus Monochord';
+  }
+  controls.update();
+});
 
 function updateBridgeUI(pos) {
   bridgeRatio = pos;
@@ -529,11 +612,12 @@ function animate() {
   // Subtle gantry bridge oscillation
   gantryBridge.position.z = -3.5 + Math.sin(elapsed * 0.4) * 1.4;
 
-  // Animate vibrating strings (standing waves on both sides of bridge)
+  // Animate vibrating strings (standing waves driven by flywheel + pluck)
   const bridgeX = stringLeftX + bridgeRatio * stringLength;
   stringMeshes.forEach((line, idx) => {
     const arr = line.geometry.attributes.position.array;
-    const baseAmp = 0.018 + pluckAmplitude;
+    const flywheelDrive = 0.012 + 0.014 * turbineSpeedMultiplier;
+    const baseAmp = flywheelDrive + pluckAmplitude;
     const freqFactor = 28 + idx * 6;
 
     for (let i = 0; i <= stringSegments; i++) {

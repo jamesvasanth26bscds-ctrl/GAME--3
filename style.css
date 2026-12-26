@@ -87,7 +87,18 @@ body {
   font-size: 12.5px;
   line-height: 1.5;
   color: #cbd5e1;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.component-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 6px 10px;
+  border-radius: 5px;
+  margin-bottom: 10px;
 }
 
 .ratio-readout {
