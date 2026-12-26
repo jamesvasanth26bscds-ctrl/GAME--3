@@ -467,6 +467,7 @@ const ratioVal = document.getElementById('ratio-val');
 const freqVal = document.getElementById('freq-val');
 const presetButtons = document.querySelectorAll('.preset-buttons button');
 const pluckBtn = document.getElementById('pluck-btn');
+const stabilizeBtn = document.getElementById('stabilize-btn');
 const spikeBtn = document.getElementById('spike-btn');
 const slowmoBtn = document.getElementById('slowmo-btn');
 const focusBtn = document.getElementById('focus-btn');
@@ -549,6 +550,10 @@ function highlightComponent(key) {
 }
 
 function setBridgePosition(pos) {
+  if (backspinTimer > 0) {
+    challengeStatusEl.textContent = 'INSTRUMENT UNSTABLE! Click "Stabilize Flywheel" first.';
+    return;
+  }
   const clamped = Math.min(0.85, Math.max(0.15, pos));
   slider.value = clamped;
   updateBridgeUI(clamped);
@@ -620,6 +625,16 @@ function triggerBackspinSpike() {
   challengeStatusEl.style.color = '#f87171';
 }
 
+function stabilizeInstrument() {
+  if (backspinTimer > 0) {
+    backspinTimer = 0;
+    waterGlow.color.setHex(0x0ea5e9);
+    challengeStatusEl.style.color = '';
+    updateChallengeUI();
+  }
+}
+
+stabilizeBtn.addEventListener('click', stabilizeInstrument);
 spikeBtn.addEventListener('click', triggerBackspinSpike);
 
 // Trigger the first backspin spike shortly after Phase 8 loads
