@@ -549,12 +549,37 @@ function highlightComponent(key) {
   }
 }
 
+const stringTabButtons = document.querySelectorAll('#string-tabs button');
+const stringBridgePositions = [0.35, 0.42, 0.58];
+let activeStringIdx = 0;
+
+function selectString(idx) {
+  activeStringIdx = idx;
+  currentChallengeIdx = idx;
+  stringTabButtons.forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  stringMeshes.forEach((line, i) => {
+    line.material.color.setHex(i === idx ? 0x38bdf8 : 0xfbbf24);
+  });
+  const pos = stringBridgePositions[idx];
+  slider.value = pos;
+  updateBridgeUI(pos);
+}
+
+stringTabButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    selectString(parseInt(btn.dataset.str, 10));
+  });
+});
+
 function setBridgePosition(pos) {
   if (backspinTimer > 0) {
     challengeStatusEl.textContent = 'INSTRUMENT UNSTABLE! Click "Stabilize Flywheel" first.';
     return;
   }
   const clamped = Math.min(0.85, Math.max(0.15, pos));
+  stringBridgePositions[activeStringIdx] = clamped;
   slider.value = clamped;
   updateBridgeUI(clamped);
 }
@@ -568,7 +593,10 @@ nudgeRightBtn.addEventListener('click', () => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+  if (e.key === '1') selectString(0);
+  else if (e.key === '2') selectString(1);
+  else if (e.key === '3') selectString(2);
+  else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
     const step = e.shiftKey ? 0.002 : 0.01;
     setBridgePosition(bridgeRatio - step);
   } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
