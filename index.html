@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase 1 — Hydroelectric Turbine Pit & Monochord</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Phase 1 Objective & HUD -->
+  <div id="hud">
+    <div class="hud-header">
+      <div class="badge">PHASE 1</div>
+      <h1>HYDROELECTRIC TURBINE PIT</h1>
+      <p class="subtitle">Flywheel-Coil Monochord &amp; Harmonic Ratio Division</p>
+    </div>
+
+    <div class="objective-card" id="objective-card">
+      <h2>OBJECTIVE: EXACT STRING RATIOS</h2>
+      <p>
+        Channel the kinetic energy of the rotating turbines into the
+        <strong>flywheel-coil monochord assemblies</strong>. Position the
+        <strong>movable bridge</strong> to divide each vibrating string into
+        exact mathematical ratios, unlocking pure harmonic resonance.
+      </p>
+      <div class="ratio-readout">
+        <div class="readout-item">
+          <span class="label">BRIDGE POSITION</span>
+          <span class="value" id="bridge-pos-val">0.500</span>
+        </div>
+        <div class="readout-item">
+          <span class="label">DETECTED RATIO</span>
+          <span class="value highlight" id="ratio-val">2 : 1 (Octave)</span>
+        </div>
+        <div class="readout-item">
+          <span class="label">FREQUENCY</span>
+          <span class="value" id="freq-val">220.0 Hz</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <label for="bridge-slider">Movable Bridge Position</label>
+        <input type="range" id="bridge-slider" min="0.15" max="0.85" step="0.001" value="0.5" />
+        <div class="preset-buttons">
+          <button data-pos="0.5" data-label="2:1">2:1 Octave</button>
+          <button data-pos="0.6667" data-label="3:2">3:2 Fifth</button>
+          <button data-pos="0.75" data-label="4:3">4:3 Fourth</button>
+          <button data-pos="0.8" data-label="5:4">5:4 Maj 3rd</button>
+        </div>
+      </div>
+
+      <div class="control-group row">
+        <button id="pluck-btn" class="primary-btn">Pluck String</button>
+        <button id="turbine-btn" class="secondary-btn">Turbine Flow: HIGH</button>
+        <button id="audio-btn" class="secondary-btn">Audio: ON</button>
+      </div>
+    </div>
+
+    <div class="camera-hint">
+      Drag to orbit &bull; Scroll to zoom &bull; Right-drag to pan
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
