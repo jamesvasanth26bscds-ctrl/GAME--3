@@ -156,7 +156,30 @@ body {
   font-weight: 600;
 }
 
+.nudge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nudge-btn {
+  background: rgba(30, 41, 59, 0.95);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nudge-btn:hover {
+  background: rgba(56, 189, 248, 0.2);
+}
+
 input[type="range"] {
+  flex: 1;
   width: 100%;
   accent-color: #38bdf8;
   cursor: pointer;

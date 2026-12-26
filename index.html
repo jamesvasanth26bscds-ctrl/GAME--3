@@ -12,18 +12,17 @@
   <!-- Phase 1 Objective & HUD -->
   <div id="hud">
     <div class="hud-header">
-      <div class="badge">PHASE 3</div>
-      <h1>VIBRATING STRING TUTORIAL</h1>
-      <p class="subtitle">String Length, Standing Waves &amp; Bridge Division</p>
+      <div class="badge">PHASE 4</div>
+      <h1>MOVABLE BRIDGE CONTROLS</h1>
+      <p class="subtitle">Keyboard Arrows, 3D Mouse Drag &amp; Precision Nudge</p>
     </div>
 
     <div class="objective-card" id="objective-card">
-      <h2>PHASE 3: STRING VIBRATION PATTERNS</h2>
+      <h2>PHASE 4: POSITION THE BRIDGE</h2>
       <p id="inspector-desc">
-        Move the <strong>bridge</strong> to divide the vibrating strings.
-        Shorter string segments oscillate <strong>faster</strong> (higher
-        pitch), while longer segments oscillate <strong>slower</strong>. Use
-        <strong>Slow-Mo Wave</strong> to observe the standing-wave nodes.
+        Move the bridge left and right using <strong>Arrow Keys (&larr; / &rarr;)</strong>,
+        <strong>dragging the 3D bridge</strong> with your mouse, or the
+        <strong>nudge buttons</strong> below. Watch the 3D scale markers!
       </p>
       <div class="component-pill" id="component-pill">Selected: None (Click 3D Instrument)</div>
       <div class="ratio-readout">
@@ -49,7 +48,11 @@
     <div class="controls-panel">
       <div class="control-group">
         <label for="bridge-slider">Movable Bridge Position</label>
-        <input type="range" id="bridge-slider" min="0.15" max="0.85" step="0.001" value="0.5" />
+        <div class="nudge-row">
+          <button id="nudge-left-btn" class="nudge-btn" title="Move Left (ArrowLeft)">&larr; Left</button>
+          <input type="range" id="bridge-slider" min="0.15" max="0.85" step="0.001" value="0.5" />
+          <button id="nudge-right-btn" class="nudge-btn" title="Move Right (ArrowRight)">Right &rarr;</button>
+        </div>
         <div class="preset-buttons">
           <button data-pos="0.5" data-label="2:1">2:1 Octave</button>
           <button data-pos="0.6667" data-label="3:2">3:2 Fifth</button>

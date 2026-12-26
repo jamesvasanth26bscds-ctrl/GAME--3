@@ -347,6 +347,29 @@ bridgeIndicator.userData.componentKey = 'bridge';
 movableBridge.add(bridgeIndicator);
 monochordGroup.add(movableBridge);
 
+// 3D Position Indicators (ruler ticks + exact ratio markers along front edge)
+const rulerGroup = new THREE.Group();
+rulerGroup.position.set(0, 0.2, 0.95);
+monochordGroup.add(rulerGroup);
+
+for (let t = 0.15; t <= 0.851; t += 0.05) {
+  const tick = new THREE.Mesh(
+    new THREE.BoxGeometry(0.025, 0.05, 0.14),
+    steelMat
+  );
+  tick.position.x = stringLeftX + t * stringLength;
+  rulerGroup.add(tick);
+}
+
+[0.5, 2 / 3, 0.75, 0.8].forEach((ratioPos) => {
+  const marker = new THREE.Mesh(
+    new THREE.BoxGeometry(0.05, 0.09, 0.22),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+  );
+  marker.position.x = stringLeftX + ratioPos * stringLength;
+  rulerGroup.add(marker);
+});
+
 // Vibrating Strings (3 parallel strings for rich visual & harmonic feel)
 const stringOffsetsZ = [-0.35, 0, 0.35];
 const stringSegments = 60;
@@ -436,6 +459,8 @@ function playPluckSound(freq) {
 
 // --- UI Bindings ---
 const slider = document.getElementById('bridge-slider');
+const nudgeLeftBtn = document.getElementById('nudge-left-btn');
+const nudgeRightBtn = document.getElementById('nudge-right-btn');
 const segmentLenVal = document.getElementById('segment-len-val');
 const bridgePosVal = document.getElementById('bridge-pos-val');
 const ratioVal = document.getElementById('ratio-val');
@@ -494,6 +519,34 @@ function highlightComponent(key) {
   }
 }
 
+function setBridgePosition(pos) {
+  const clamped = Math.min(0.85, Math.max(0.15, pos));
+  slider.value = clamped;
+  updateBridgeUI(clamped);
+}
+
+nudgeLeftBtn.addEventListener('click', () => {
+  setBridgePosition(bridgeRatio - 0.01);
+});
+
+nudgeRightBtn.addEventListener('click', () => {
+  setBridgePosition(bridgeRatio + 0.01);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+    const step = e.shiftKey ? 0.002 : 0.01;
+    setBridgePosition(bridgeRatio - step);
+  } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+    const step = e.shiftKey ? 0.002 : 0.01;
+    setBridgePosition(bridgeRatio + step);
+  }
+});
+
+let isDraggingBridge = false;
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.8);
+const dragIntersect = new THREE.Vector3();
+
 window.addEventListener('pointerdown', (e) => {
   if (e.target.closest('#hud')) return;
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -502,7 +555,30 @@ window.addEventListener('pointerdown', (e) => {
   const hits = raycaster.intersectObjects(monochordGroup.children, true);
   const hitWithKey = hits.find((h) => h.object.userData.componentKey);
   if (hitWithKey) {
-    highlightComponent(hitWithKey.object.userData.componentKey);
+    const key = hitWithKey.object.userData.componentKey;
+    highlightComponent(key);
+    if (key === 'bridge') {
+      isDraggingBridge = true;
+      controls.enabled = false;
+    }
+  }
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!isDraggingBridge) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  if (raycaster.ray.intersectPlane(dragPlane, dragIntersect)) {
+    const pos = (dragIntersect.x - stringLeftX) / stringLength;
+    setBridgePosition(pos);
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (isDraggingBridge) {
+    isDraggingBridge = false;
+    controls.enabled = true;
   }
 });
 
